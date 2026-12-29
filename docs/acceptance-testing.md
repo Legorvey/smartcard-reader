@@ -62,3 +62,24 @@ Run default `v0.8` thresholds (`present=500 ms`, `removal=2000 ms`, `poll=100 ms
 4. **Stop and verify**: stop with a single `Ctrl+C`, confirm clean `SIGINT` shutdown and summary parity, retrieve the remote log via `-Action FetchLogs`, and verify with `scripts/summarize-log.py`.
 
 Expected outcome for a `30`-minute run (`4` checkpoints): `8` accepted events matching `8` confirmed presentations, `8/8` ATRs, `0` spurious idle events, `0` discontinuities, `0` disconnects, and clean shutdown. For a `60`-minute run (`7` checkpoints): `14` accepted events matching `14` confirmed presentations.
+
+## Disconnected-SSH Validation Procedure (External 5V/2A Power)
+
+This procedure validates operation while the target SBC is powered independently by a DC `5V/2A` adapter and physically disconnected from the laptop. It tests a temporary `systemd-run` transient unit only; it does not install or enable a persistent boot service, and it does not validate cold-boot automatic startup.
+
+1. **Power transition**: gracefully shut down the target (`poweroff`) before changing power. Disconnect laptop USB power so only one verified `5V/2A` supply feeds the board at any time. Confirm the OMNIKEY 5122 USB host connection and Ethernet link, then apply `5V/2A` power and wait for boot.
+2. **Re-deploy after reboot**: because `/tmp` is volatile tmpfs, deploy and verify `smartcard-reader-arm` again into `/tmp/smartcard-reader-test/`.
+3. **Check `systemd-run`**: confirm availability via `command -v systemd-run && systemd-run --version`.
+4. **Launch transient unit**:
+   ```bash
+   systemd-run --unit=smartcard-reader-temp \
+     --property=WorkingDirectory=/tmp/smartcard-reader-test \
+     --property=KillSignal=SIGINT \
+     /tmp/smartcard-reader-test/smartcard-reader-arm \
+     -v --log-file /tmp/smartcard-reader-test/run_autonomous_v08.log
+   ```
+   Verify `systemctl status smartcard-reader-temp` reports `active (running)` and the log reaches `[READY]`, then exit SSH.
+5. **Disconnected card test**: physically unplug the Ethernet cable from the laptop. Perform independently counted physical card presentations (e.g., `10` holds of >= `1 s`, spaced `5` to `10 s` apart).
+6. **Reconnect, stop, and clean up**: reconnect Ethernet, stop cleanly with `systemctl stop smartcard-reader-temp`, clear any transient state with `systemctl reset-failed smartcard-reader-temp 2>/dev/null || true`, retrieve `run_autonomous_v08.log` via legacy `scp -O`, and verify summary parity using `scripts/summarize-log.py`.
+
+Persistent automatic startup and cold-boot service acceptance require separate approval.
