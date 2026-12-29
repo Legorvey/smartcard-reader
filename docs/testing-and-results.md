@@ -100,6 +100,15 @@ Complete remote log analyzed with `scripts/summarize-log.py` (exit `0`, full sum
 - **Session health**: `0` counter discontinuities, `0` reader disconnects, `0` PC/SC interruptions, clean `SIGINT` shutdown with `[OK] PC/SC context released`.
 - **Conditional accuracy note**: physical presentation accuracy remains conditional on the operator's independently confirmed physical tap count.
 
+### Acceptance Run 5: Exploratory Short-Tap Boundary Test (v0.8, Default Thresholds)
+
+Complete remote log analyzed with `scripts/summarize-log.py` (exit `0`, full summary parity confirmed). This is recorded as a **successful exploratory boundary test**, not a calibrated physical timing experiment: raw PC/SC state durations reflect middleware polling and reporting intervals, not precisely measured physical contact duration.
+
+- **Group A (`5` fast physical presentations, ending at `24.999s`)**: `0/5` accepted events. Observed raw PC/SC `CARD_PRESENT` durations were `355`, `360`, `360`, `376`, and `1 ms` (the 5th reported raw `[MUTE]` with `flags=0x90222`).
+- **Group B (`5` normal physical presentations, after `24.999s`)**: `5/5` accepted events with 13-byte e-money ATR (`0` missing, `0` delayed); detection latency `min=507`, `median=511.0`, `mean=510.6`, `max=516 ms`; `2` short `CARD_EMPTY` bounces suppressed (`279 ms` after Event 2, and `677 ms` during Event 5 removal where a transient `7 ms` raw `[MUTE]` occurred while disarmed at `[62.486s]`).
+- **Raw `[MUTE]` vs. summary `Mute events`**: verbose `[MUTE]` lines log every `RawMuteChanged` transition reported by PC/SC (`SCARD_STATE_MUTE`). The session summary's `Mute events: 0` counts only accepted logical presence events that settle while `MUTE` (without ATR).
+- **Session totals**: `25` raw transitions, `7` suppressed bounces, `6` `[READY]` transitions, `0` counter discontinuities, `0` reader disconnects, `0` PC/SC interruptions, clean `SIGINT` shutdown with `[OK] PC/SC context released`.
+
 ### Threshold Responsiveness Trade-Off and Operational Strategy
 
 With the default `--present-ms 500` and `--removal-ms 2000`, each full detect-and-rearm cycle takes roughly `2.5 s` (`~510 ms` detection plus `~2040 ms` removal settling). Under the intended conventional toll-gate assumption of approximately `5` to `10 s` between sequential vehicle presentations (an operational assumption, not a measured toll-gate specification), this cycle leaves margin against transient `CARD_EMPTY` dropouts (`258` to `287 ms` observed on the NanoPi NEO, and once `1.768 s` in an earlier WSL2 trial).

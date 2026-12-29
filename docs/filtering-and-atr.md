@@ -38,6 +38,7 @@ The upper 16 bits of `dwEventState` hold PC/SC's event counter. On every status 
 - If a card is accepted while `MUTE`, `UNPOWERED`, or reporting empty ATR bytes, the application prints an explicit `[WARN]` with the reason and raw `flags=0x...` hex value, and keeps `acceptedAwaitingAtr_` set.
 - `acceptedAwaitingAtr_` survives short suppressed `CARD_EMPTY` bounces (cleared only on `StableEmptyReady`, `CounterDiscontinuity`, reconnect reset, or once `DelayedAtrAvailable` is emitted).
 - If a valid non-mute ATR arrives later during the same logical presentation, `[EVENT N] DELAYED ATR` is emitted once and summary counters move that event from `eventsWithoutAtr` to `eventsWithAtr`.
+- Verbose `[MUTE]` lines record every raw `SCARD_STATE_MUTE` transition (`RawMuteChanged`). The session summary counter `Mute events` counts only accepted logical presence events that settle while `MUTE` (without ATR).
 
 ## Sample ATR Profiles
 

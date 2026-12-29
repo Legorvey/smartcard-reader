@@ -51,3 +51,14 @@ python3 scripts/summarize-log.py --json path/to/run_YYYYMMDD_HHMMSS.log
 ```
 
 The script exits non-zero if parsed event counts disagree with the log's `--- Session Summary ---`.
+
+## Endurance Test Procedure (30-60 Minutes)
+
+Run default `v0.8` thresholds (`present=500 ms`, `removal=2000 ms`, `poll=100 ms`) continuously for `30` to `60` minutes with `-v` and `--log-file`:
+
+1. **Initial check (`t = 0 min`)**: start with the reader empty, wait for `[READY]`, perform `2` controlled presentations (>= `1 s` hold, ~`5` to `10 s` apart), and record confirmed count.
+2. **Idle windows**: leave the reader empty for `10`-minute intervals between checkpoints (`0` spurious events, `0` unexpected bounces, `0` disconnects expected).
+3. **Periodic checkpoints (`t = 10, 20, 30 min`, and optionally `40, 50, 60 min`)**: perform `2` controlled presentations per checkpoint with independent manual counting.
+4. **Stop and verify**: stop with a single `Ctrl+C`, confirm clean `SIGINT` shutdown and summary parity, retrieve the remote log via `-Action FetchLogs`, and verify with `scripts/summarize-log.py`.
+
+Expected outcome for a `30`-minute run (`4` checkpoints): `8` accepted events matching `8` confirmed presentations, `8/8` ATRs, `0` spurious idle events, `0` discontinuities, `0` disconnects, and clean shutdown. For a `60`-minute run (`7` checkpoints): `14` accepted events matching `14` confirmed presentations.
