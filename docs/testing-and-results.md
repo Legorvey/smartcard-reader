@@ -109,6 +109,15 @@ Complete remote log analyzed with `scripts/summarize-log.py` (exit `0`, full sum
 - **Raw `[MUTE]` vs. summary `Mute events`**: verbose `[MUTE]` lines log every `RawMuteChanged` transition reported by PC/SC (`SCARD_STATE_MUTE`). The session summary's `Mute events: 0` counts only accepted logical presence events that settle while `MUTE` (without ATR).
 - **Session totals**: `25` raw transitions, `7` suppressed bounces, `6` `[READY]` transitions, `0` counter discontinuities, `0` reader disconnects, `0` PC/SC interruptions, clean `SIGINT` shutdown with `[OK] PC/SC context released`.
 
+### Acceptance Run 6: Partial Endurance Run (v0.8, Interrupted by Ethernet Loss)
+
+Session `run_20261229_105728.log` was interrupted when the wired Ethernet link disconnected and hardware access ended. Because Ethernet was unavailable, the remote log could not be retrieved or parsed with `scripts/summarize-log.py`.
+
+- **Observed evidence prior to disconnect**: `4` accepted events with `4/4` ATR results, approximately `10` minutes of idle operation, and successful card detection after the idle period.
+- **Last observed state**: `[READY]` at `646.308 s`.
+- **Termination**: SSH exited with code `255`, and the Ethernet adapter subsequently reported `Disconnected`. This does not indicate an application crash.
+- **Status and limitation**: partial endurance only. The full `60`-minute endurance test was not completed and remains untested.
+
 ### Threshold Responsiveness Trade-Off and Operational Strategy
 
 With the default `--present-ms 500` and `--removal-ms 2000`, each full detect-and-rearm cycle takes roughly `2.5 s` (`~510 ms` detection plus `~2040 ms` removal settling). Under the intended conventional toll-gate assumption of approximately `5` to `10 s` between sequential vehicle presentations (an operational assumption, not a measured toll-gate specification), this cycle leaves margin against transient `CARD_EMPTY` dropouts (`258` to `287 ms` observed on the NanoPi NEO, and once `1.768 s` in an earlier WSL2 trial).

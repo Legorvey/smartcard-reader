@@ -9,4 +9,5 @@
 - **Sample coverage**: Hardware trials used a single sample of each tested card type (one e-money card and one e-KTP). Behavior across other card models or issuers is untested.
 - **Automated tests do not certify hardware**: Unit, recovery, and signal tests use an in-memory fake PC/SC backend and cannot catch RF, USB electrical, or target OS issues.
 - **USB cold-boot reliability is unverified**: Earlier NanoPi USB host enumeration failures (`error -71`) resolved in subsequent bench runs without isolating the exact root cause. Cold-boot and repeated-boot reliability remain untested.
+- **Extended endurance is partially validated**: A continuous run operated through approximately 10 minutes of idle time and post-idle detection (last `READY` at `646.308 s`) before Ethernet link loss interrupted SSH; a full 30 to 60 minute endurance test remains uncompleted.
 - **Unattended operation is unverified**: `systemd` deployment templates are staged in `deployment/`, but autonomous boot operation without an active SSH session has not yet been tested on target hardware.
