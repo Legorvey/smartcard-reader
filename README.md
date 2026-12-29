@@ -87,7 +87,7 @@ Recoveries               : 1
 Remote session exited (code 0).
 ```
 
-Earlier native runs verified `v0.5` (`2/2` ATRs), `v0.6` (`2/2` ATRs), and `v0.7` (`2/2` ATRs, clean `SIGINT` summary), plus a WSL2 4-scenario trial (`40/40` with ATR). Subsequent `v0.8` e-money runs showed `21/21` ATRs in an unconfirmed-count run (`INCONCLUSIVE`) and `19/21` (`90.5%`, `19/19` ATRs, `6` bounces suppressed) in a confirmed-count trial; removal-threshold sensitivity tests (`2000`, `1000`, `750`, `500 ms`) are underway. See [docs/testing-and-results.md](docs/testing-and-results.md).
+Earlier native runs verified `v0.5` (`2/2` ATRs), `v0.6` (`2/2` ATRs), and `v0.7` (`2/2` ATRs, clean `SIGINT` summary), plus a WSL2 4-scenario trial (`40/40` with ATR). Subsequent `v0.8` e-money runs showed `21/21` ATRs (`INCONCLUSIVE`, unconfirmed count), `19/21` (`90.5%`, `19/19` ATRs), and a default-threshold stationary + sequential run (`11/11` ATRs, `14` dropouts suppressed during a `33.6 s` hold, `0` duplicates). Default `500/2000 ms` thresholds are retained for sequential ~`5` to `10 s` vehicle servicing (operational assumption). See [docs/testing-and-results.md](docs/testing-and-results.md).
 
 ## Known Limitations
 

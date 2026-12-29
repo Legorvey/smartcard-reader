@@ -16,18 +16,30 @@ Keep operator-confirmed physical presentations separate from application event c
 3. Validate the sanitized publication ARM build (`smartcard-reader-arm`) separately from any internal build because they are distinct artifacts compiled with separate binary labels.
 4. Keep raw logs containing hardware serial numbers local; publish only summarized or redacted results.
 
+## Operational Context and Scope Boundaries
+
+The intended operational context is a conventional toll gate with sequential vehicle servicing. Testing assumes approximately `5` to `10` seconds between consecutive vehicle presentations. This figure is an operational assumption, not a measured toll-gate performance specification.
+
+The `v0.8` defaults (`--present-ms 500`, `--removal-ms 2000`, `--poll-ms 100`) are preserved to prioritize reliable logical card-presence events and duplicate suppression over maximum scanning throughput. Aggressive removal-threshold optimization (`1000`, `750`, `500 ms`) is deferred.
+
+This protocol distinguishes four separate layers:
+
+1. **Physical card presence detection**: raw PC/SC reader presence and empty transitions.
+2. **ATR availability**: contactless pseudo-ATR bytes reported in `SCARD_READERSTATE.rgbAtr`.
+3. **Application-level event filtering**: debounce settling, bounce suppression, and rearming.
+4. **Actual financial transactions** (out of scope): this software does not perform unique card identification, balance retrieval, payment processing, debit operations, or cryptographic authentication.
+
 ## Experiment Suite
 
-| ID | Procedure | Expected Outcome |
-|---|---|---|
-| `exp-01-emoney-20` | Start empty, wait for `[READY]`. Tap e-money card, hold until `[EVENT N]` + ATR, remove and wait for `[READY]`. Repeat 20 times. | 20 accepted events, 20 ATRs, 0 missed, 0 duplicates. |
-| `exp-02-ektp-20` | Same procedure using e-KTP sample. Repeat 20 times. | 20 accepted events, 20 ATRs, 0 missed, 0 duplicates. |
-| `exp-03-stationary-60s-x5` | Perform 5 holds of 60 s each (remove and wait for `[READY]` between holds). Record bounce counts per hold. | 5 accepted events total, 0 duplicate events. Any false empty >= 2000 ms is a documented failure mode. |
-| `exp-04-rapid-intervals` | After Event 1, remove and re-present using measured gaps: `500`, `1000`, `1500`, `2000`, and `2500 ms` (with default `--removal-ms 2000`). | Gaps below `2000 ms` stay disarmed (1 logical event); gaps >= `2000 ms` settle `[READY]` and accept a new event. |
-| `exp-05-idle-15min` | Leave reader empty for 15 minutes continuously. | 0 accepted events, 0 bounces, 0 disconnects. |
-| `exp-06-usb-replug-x3` | While running `-v`, unplug the OMNIKEY USB connector for ~5 s, replug, wait for recovery and `[READY]`, tap card once. Repeat 3 times. | 3 disconnects, 3 recoveries, 3 clean post-recovery detections with ATR. |
-| `exp-07-graceful-shutdown` | Press `Ctrl+C` once at the end of a run. | Exit code `0`, `[INFO] Stop requested by SIGINT`, complete `--- Session Summary ---`, `[OK] PC/SC context released`. |
-| `exp-08-log-retrieval` | Retrieve remote logs via `-Action FetchLogs` and compare remote vs. local SHA256. | Identical byte count and SHA256 digest. |
+| ID | Priority | Procedure | Expected Outcome |
+|---|---|---|---|
+| `exp-01-realistic-intervals` | 1 | Start empty, wait for `[READY]`. Perform 20 independently counted presentations spaced approximately `5` to `10 s` apart using default `500/2000 ms` thresholds (hold >= `1 s` per tap). | 20 accepted events, 20 ATRs, 0 missed, 0 duplicates. |
+| `exp-02-short-tap-boundary` | 2 | Test deliberate short presentations below `500 ms` alongside >= `500 ms` holds to observe missed-detection behavior at the presence threshold. | Sub-`500 ms` taps are suppressed as short `PRESENT` bounces; >= `500 ms` holds are accepted. |
+| `exp-03-stationary-suppression` | 3 | Perform 5 holds of `60 s` each (remove and wait for `[READY]` between holds). Record bounce counts per hold. | 5 accepted events total, 0 duplicate events. Any false empty >= `2000 ms` is a documented failure mode. |
+| `exp-04-multi-card-products` | 4 | Repeat controlled presentations across multiple e-money card products or issuers where available (beyond the initial single e-money and e-KTP samples). | Consistent presence detection and ATR capture per sample, without claiming unique card ID. |
+| `exp-05-extended-continuous` | 5 | Run continuously over an extended idle and periodic-tap window. | Stable context, no memory/process hang, 0 spurious idle events. |
+| `exp-06-disconnect-recovery` | 6 | While running `-v`, unplug the OMNIKEY USB connector for ~`5 s`, replug, wait for recovery and `[READY]`, tap card once. Repeat 3 times. | 3 disconnects, 3 recoveries, 3 clean post-recovery detections with ATR. |
+| `exp-07-autonomous-readiness` | 7 | Verify graceful `SIGINT` shutdown (exit `0`, summary parity) and remote log SHA256 parity via `-Action FetchLogs`; boot-time `systemd` checks remain pending deployment approval. | Clean exit, matching log digests; unattended boot remains pending until approved and tested. |
 
 ## Analyzing Retrieved Logs
 

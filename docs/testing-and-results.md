@@ -80,15 +80,25 @@ Analyzed with `scripts/summarize-log.py` (exit `0`, full summary parity confirme
 - **Session health**: `0` counter discontinuities, `0` reader disconnects, `0` PC/SC interruptions, clean `SIGINT` shutdown with `[OK] PC/SC context released`.
 - **Interpretation note**: exact causes for the `2` missed logical events are not assumed without independent physical timing telemetry.
 
-### Threshold Responsiveness Trade-Off and Sensitivity Plan
+### Acceptance Run 3: Stationary Hold and Sequential Presentations (v0.8, Default Thresholds)
 
-With the default `--present-ms 500` and `--removal-ms 2000`, each full detect-and-rearm cycle takes roughly `2.5 s` (`~510 ms` detection plus `~2040 ms` removal settling). Lowering `--removal-ms` reduces rearming delay for faster consecutive taps, but narrows the safety margin against transient `CARD_EMPTY` dropouts (observed at `258` to `285 ms` on the NanoPi NEO, and once at `1.768 s` in an earlier WSL2 trial).
+Analyzed with `scripts/summarize-log.py` (exit `0`, full summary parity confirmed):
+
+- **Configuration**: default `v0.8` thresholds (`present=500 ms`, `removal=2000 ms`, `poll=100 ms`).
+- **Log-observed events**: `11` accepted events (`1` stationary hold of `33.558 s` suppressing `14` short `CARD_EMPTY` dropouts of `259` to `280 ms` with `0` duplicate logical events, followed by `10` sequential accepted events spaced `6.3` to `9.5 s` apart).
+- **ATR and timing**: `11/11` ATR availability (13-byte e-money ATR; `0` missing, `0` delayed, `0` mute); detection latency `min=507`, `median=507.0`, `mean=510.0`, `max=518 ms`; `27` total suppressed bounces (`259` to `360 ms`); `77` raw transitions; `12` `[READY]` transitions.
+- **Session health**: `0` counter discontinuities, `0` reader disconnects, `0` PC/SC interruptions, clean `SIGINT` shutdown with `[OK] PC/SC context released`.
+- **Ground-truth note**: operator-confirmed physical presentation count was not independently recorded for this run, so no physical-to-logical detection ratio is claimed.
+
+### Threshold Responsiveness Trade-Off and Operational Strategy
+
+With the default `--present-ms 500` and `--removal-ms 2000`, each full detect-and-rearm cycle takes roughly `2.5 s` (`~510 ms` detection plus `~2040 ms` removal settling). Under the intended conventional toll-gate assumption of approximately `5` to `10 s` between sequential vehicle presentations (an operational assumption, not a measured toll-gate specification), this cycle leaves margin against transient `CARD_EMPTY` dropouts (`258` to `287 ms` observed on the NanoPi NEO, and once `1.768 s` in an earlier WSL2 trial).
 
 | Config | `--present-ms` | `--removal-ms` | Status |
 |---|---|---|---|
-| A | `500` | `2000` | `PENDING` |
-| B | `500` | `1000` | `PENDING` |
-| C | `500` | `750` | `PENDING` |
-| D | `500` | `500` | `PENDING` |
+| A | `500` | `2000` | `RECORDED_BASELINE` (default retained) |
+| B | `500` | `1000` | `DEFERRED` |
+| C | `500` | `750` | `DEFERRED` |
+| D | `500` | `500` | `DEFERRED` |
 
-All four configurations will be tested via CLI flags without modifying `v0.8` source code or default thresholds.
+Aggressive removal-threshold optimization is deferred; default `v0.8` thresholds remain unchanged to prioritize reliable logical presence events over maximum throughput.
