@@ -2,6 +2,22 @@
 
 All specifications below were verified directly from target read-only inspection, SDK headers, or reader hardware enumeration.
 
+## Hardware Visuals (AI-Assisted)
+
+The images below are AI-assisted visualizations based on original hardware photographs. Fine PCB details, silkscreen text, and component markings may differ from the physical boards; they are not engineering drawings or operational evidence. Unedited hardware photographs remain separate from these assets.
+
+### NanoPi NEO Carrier Board
+
+![NanoPi NEO carrier board AI-assisted visualization](../assets/nanopi-neo.webp)
+
+### HID Global OMNIKEY 5122 (Front)
+
+![OMNIKEY 5122 front AI-assisted visualization](../assets/omnikey-front.webp)
+
+### HID Global OMNIKEY 5122 (Back)
+
+![OMNIKEY 5122 back AI-assisted visualization](../assets/omnikey-back.webp)
+
 ## Target Single-Board Computer
 
 | Item | Verified Value |

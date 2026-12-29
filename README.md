@@ -1,5 +1,9 @@
 # Smart Card Reader
 
+![Smart Card Reader hardware visualization](assets/smartcard-reader-hero.webp)
+
+*AI-assisted visualization based on original hardware photographs; not an engineering drawing or operational evidence.*
+
 A C++17 contactless smart card presence and ATR monitor for embedded Linux, built on PC/SC Lite and evaluated on a FriendlyARM NanoPi NEO with a HID Global OMNIKEY 5122 reader.
 
 Developed as an embedded Linux engineering internship project at PT INTI. Version `v0.8` is the frozen proof-of-concept baseline; autonomous boot operation via `systemd` has not been deployed or verified.
