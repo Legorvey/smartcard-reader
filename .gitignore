@@ -1,0 +1,26 @@
+# Build outputs
+build/
+build-native/
+build-arm/
+*.o
+*.tmp
+*.sha256
+__pycache__/
+*.pyc
+
+# Local logs and temporary files
+logs/
+*.log
+
+# External toolchains, SDKs, sysroots, and archives (never publish)
+sdk/
+sysroot/
+toolchain/
+internal/
+*.tar.gz
+*.tgz
+*.zip
+*.so
+*.so.*
+*.a
+*.pdf
