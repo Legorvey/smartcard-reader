@@ -87,7 +87,7 @@ Recoveries               : 1
 Remote session exited (code 0).
 ```
 
-Earlier native runs verified `v0.5` (`2/2` ATRs), `v0.6` (`2/2` ATRs), and `v0.7` (`2/2` ATRs, clean `SIGINT` summary), plus a WSL2 4-scenario trial (`40/40` with ATR). A subsequent `v0.8` e-money acceptance run passed functional execution (`21/21` ATRs, `507` to `516 ms` latency, `21` suppressed bounces, clean `SIGINT` exit) but physical presentation accuracy was `INCONCLUSIVE` (unconfirmed operator count vs. intended 20) and requires repetition alongside the remaining acceptance protocol. Details and caveats are in [docs/testing-and-results.md](docs/testing-and-results.md).
+Earlier native runs verified `v0.5` (`2/2` ATRs), `v0.6` (`2/2` ATRs), and `v0.7` (`2/2` ATRs, clean `SIGINT` summary), plus a WSL2 4-scenario trial (`40/40` with ATR). Subsequent `v0.8` e-money runs showed `21/21` ATRs in an unconfirmed-count run (`INCONCLUSIVE`) and `19/21` (`90.5%`, `19/19` ATRs, `6` bounces suppressed) in a confirmed-count trial; removal-threshold sensitivity tests (`2000`, `1000`, `750`, `500 ms`) are underway. See [docs/testing-and-results.md](docs/testing-and-results.md).
 
 ## Known Limitations
 

@@ -69,3 +69,26 @@ Analyzed with `scripts/summarize-log.py` (exit `0`, full summary parity confirme
 - **Timing and bounce filtering**: detection latency `min=507`, `median=508.0`, `mean=509.7`, `max=516 ms`; `21` suppressed bounces (`min=263`, `median=265.0`, `max=328 ms`); `85` raw transitions; `22` `[READY]` transitions.
 - **Physical presentation accuracy**: `INCONCLUSIVE`. The intended physical count was `20`, but the operator could not reliably confirm the actual physical count. The extra accepted event is not classified as a confirmed duplicate, and no 100% physical detection success rate is claimed.
 - **Controlled acceptance test**: requires repetition. Remaining acceptance experiments (`exp-02` through `exp-08`) remain pending.
+
+### Acceptance Run 2: Mandiri e-money (v0.8, 19/21 Observed)
+
+Analyzed with `scripts/summarize-log.py` (exit `0`, full summary parity confirmed):
+
+- **Accepted-to-physical ratio**: `19/21` (`90.5%`, `21` operator-confirmed physical presentations, `19` accepted events).
+- **ATR availability**: `19/19` (13-byte e-money ATR matching `Matches tested e-money ATR`; `0` missing, `0` delayed, `0` mute events accepted).
+- **Timing and bounce filtering**: detection latency `min=507`, `median=510.0`, `mean=510.3`, `max=514 ms`; `51` raw transitions; `20` `[READY]` transitions; `6` suppressed bounces (four short `CARD_EMPTY` of `264` to `280 ms`, one short `CARD_PRESENT` of `373 ms`, and one `2 ms` `MUTE` `CARD_PRESENT`).
+- **Session health**: `0` counter discontinuities, `0` reader disconnects, `0` PC/SC interruptions, clean `SIGINT` shutdown with `[OK] PC/SC context released`.
+- **Interpretation note**: exact causes for the `2` missed logical events are not assumed without independent physical timing telemetry.
+
+### Threshold Responsiveness Trade-Off and Sensitivity Plan
+
+With the default `--present-ms 500` and `--removal-ms 2000`, each full detect-and-rearm cycle takes roughly `2.5 s` (`~510 ms` detection plus `~2040 ms` removal settling). Lowering `--removal-ms` reduces rearming delay for faster consecutive taps, but narrows the safety margin against transient `CARD_EMPTY` dropouts (observed at `258` to `285 ms` on the NanoPi NEO, and once at `1.768 s` in an earlier WSL2 trial).
+
+| Config | `--present-ms` | `--removal-ms` | Status |
+|---|---|---|---|
+| A | `500` | `2000` | `PENDING` |
+| B | `500` | `1000` | `PENDING` |
+| C | `500` | `750` | `PENDING` |
+| D | `500` | `500` | `PENDING` |
+
+All four configurations will be tested via CLI flags without modifying `v0.8` source code or default thresholds.
