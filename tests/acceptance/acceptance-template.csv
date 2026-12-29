@@ -1,0 +1,9 @@
+experiment_id,description,binary_variant,binary_sha256,card_type,operator_confirmed_presentations,app_accepted_events,missed_events,duplicate_events,events_with_atr,missing_atr,latency_ms_min,latency_ms_median,latency_ms_max,suppressed_bounces,counter_discontinuities,disconnects,recoveries,clean_shutdown,log_file,log_sha256,status,notes
+exp-01-emoney-20,20 controlled e-money presentations (wait for READY between taps),,,,20,,,,,,,,,,,,,PENDING,
+exp-02-ektp-20,20 controlled e-KTP presentations (wait for READY between taps),,,,20,,,,,,,,,,,,,PENDING,
+exp-03-stationary-60s-x5,5 stationary-card holds of 60 seconds each,,,,5,,,,,,,,,,,,,PENDING,Record bounce counts per hold
+exp-04-rapid-intervals,Rapid taps at measured removal gaps: 500/1000/1500/2000/2500 ms,,,,5,,,,,,,,,,,,,PENDING,Compare against --removal-ms 2000
+exp-05-idle-15min,15-minute idle observation with no card present,,,,0,,,,,,,,,,,,,PENDING,Expect 0 accepted events and 0 bounces
+exp-06-usb-replug-x3,3 OMNIKEY USB disconnect and reconnect cycles,,,,3,,,,,,,,,,,,,PENDING,Expect 3 disconnects and 3 recoveries
+exp-07-graceful-shutdown,Clean SIGINT stop printing summary and releasing PC/SC context,,,,0,,,,,,,,,,,,,PENDING,Expect exit 0 and summary parity
+exp-08-log-retrieval,Remote log fetched via scp -O with SHA256 parity check,,,,0,,,,,,,,,,,,,PENDING,Verify local and remote byte counts
