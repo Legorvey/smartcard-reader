@@ -2,6 +2,8 @@
 
 ## v0.8
 
+Frozen proof-of-concept baseline (default thresholds `500 ms` present, `2000 ms` removal, `100 ms` poll).
+
 ### Fixed
 - Settled prior candidate states whose debounce threshold elapsed before a non-ambiguous state transition arrived mid-poll (caught on NanoPi v0.7 when a `2027 ms` empty interval was logged as a bounce instead of `READY`).
 - Suppressed PowerShell `Test-NetConnection` progress-bar overlay in `scripts/deploy-target.ps1` and excluded `bash -c` from `Inspect` process listings.

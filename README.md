@@ -2,7 +2,7 @@
 
 A C++17 contactless smart card presence and ATR monitor for embedded Linux, built on PC/SC Lite and evaluated on a FriendlyARM NanoPi NEO with a HID Global OMNIKEY 5122 reader.
 
-Developed as an embedded Linux engineering internship project at PT INTI. Autonomous boot operation via `systemd` has not yet been deployed or verified on target hardware.
+Developed as an embedded Linux engineering internship project at PT INTI. Version `v0.8` is the frozen proof-of-concept baseline; autonomous boot operation via `systemd` has not been deployed or verified.
 
 ## Scope
 
@@ -87,7 +87,7 @@ Recoveries               : 1
 Remote session exited (code 0).
 ```
 
-Earlier native runs verified `v0.5`–`v0.7` (`2/2` ATRs each) and a WSL2 4-scenario trial (`40/40` with ATR). Subsequent `v0.8` e-money runs recorded `21/21` ATRs (`INCONCLUSIVE`), `19/21` (`90.5%`, `19/19` ATRs), a stationary + sequential run (`11/11` ATRs, `14` dropouts suppressed in a `33.6 s` hold, `0` duplicates), and a realistic `5.7` to `10.1 s` interval run (`20` events, `20/20` ATRs, `12` bounces suppressed; physical accuracy conditional on confirmed tap count). Default `500/2000 ms` thresholds are retained for sequential ~`5` to `10 s` servicing (assumption). See [docs/testing-and-results.md](docs/testing-and-results.md).
+Earlier native runs verified `v0.5`–`v0.7` (`2/2` ATRs each) and a WSL2 4-scenario trial (`40/40` with ATR). Subsequent `v0.8` e-money runs recorded `21/21` ATRs (`INCONCLUSIVE`), `19/21` (`90.5%`, `19/19` ATRs), a stationary + sequential run (`11/11` ATRs, `14` dropouts suppressed, `0` duplicates), `20` events at `5.7` to `10.1 s` intervals (`20/20` ATRs, conditional on confirmed count), and a partial ~`10`-minute endurance run (`4/4` ATRs up to `646.308 s`, interrupted by Ethernet loss). See [docs/testing-and-results.md](docs/testing-and-results.md) and [docs/project-status.md](docs/project-status.md).
 
 ## Known Limitations
 
@@ -100,7 +100,7 @@ See [docs/known-limitations.md](docs/known-limitations.md) for the full list.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) | [Hardware and platform](docs/hardware-and-platform.md) | [Development history](docs/development-history.md)
+- [Project status and summary](docs/project-status.md) | [Architecture](docs/architecture.md) | [Hardware and platform](docs/hardware-and-platform.md) | [Development history](docs/development-history.md)
 - [USB diagnostics](docs/usb-and-driver-diagnostics.md) | [Cross-compilation](docs/cross-compilation.md) | [Connectivity and deployment](docs/connectivity-and-deployment.md)
 - [Filtering and ATR](docs/filtering-and-atr.md) | [Testing and results](docs/testing-and-results.md) | [Acceptance protocol](docs/acceptance-testing.md)
 - [Known limitations](docs/known-limitations.md) | [References](docs/references.md) | [Deployment guide](deployment/deployment-guide.md) | [Changelog](CHANGELOG.md)
