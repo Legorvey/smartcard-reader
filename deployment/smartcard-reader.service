@@ -1,0 +1,27 @@
+[Unit]
+Description=Contactless Smart Card Reader Monitor
+After=pcscd.socket pcscd.service
+Wants=pcscd.socket
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/smartcard-reader
+ExecStart=/opt/smartcard-reader/bin/smartcard-reader $READER_OPTS
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+KillSignal=SIGTERM
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=smartcard-reader
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
