@@ -90,6 +90,16 @@ Analyzed with `scripts/summarize-log.py` (exit `0`, full summary parity confirme
 - **Session health**: `0` counter discontinuities, `0` reader disconnects, `0` PC/SC interruptions, clean `SIGINT` shutdown with `[OK] PC/SC context released`.
 - **Ground-truth note**: operator-confirmed physical presentation count was not independently recorded for this run, so no physical-to-logical detection ratio is claimed.
 
+### Acceptance Run 4: Realistic 5-10 s Intervals (v0.8, Default Thresholds)
+
+Complete remote log analyzed with `scripts/summarize-log.py` (exit `0`, full summary parity confirmed; no missing lines in the retrieved log):
+
+- **Accepted events and spacing**: `20` accepted events (`[18.745s]` to `[157.945s]`), inter-event spacing `5.72` to `10.14 s` (mean `7.33 s`).
+- **ATR availability**: `20/20` (13-byte e-money ATR; `0` missing, `0` delayed, `0` mute).
+- **Timing and bounce filtering**: detection latency `min=507`, `median=508.0`, `mean=510.1`, `max=520 ms`; `65` raw transitions; `21` `[READY]` transitions; `12` suppressed short `CARD_EMPTY` bounces (`262` to `280 ms`, `0` short `CARD_PRESENT` bounces).
+- **Session health**: `0` counter discontinuities, `0` reader disconnects, `0` PC/SC interruptions, clean `SIGINT` shutdown with `[OK] PC/SC context released`.
+- **Conditional accuracy note**: physical presentation accuracy remains conditional on the operator's independently confirmed physical tap count.
+
 ### Threshold Responsiveness Trade-Off and Operational Strategy
 
 With the default `--present-ms 500` and `--removal-ms 2000`, each full detect-and-rearm cycle takes roughly `2.5 s` (`~510 ms` detection plus `~2040 ms` removal settling). Under the intended conventional toll-gate assumption of approximately `5` to `10 s` between sequential vehicle presentations (an operational assumption, not a measured toll-gate specification), this cycle leaves margin against transient `CARD_EMPTY` dropouts (`258` to `287 ms` observed on the NanoPi NEO, and once `1.768 s` in an earlier WSL2 trial).
